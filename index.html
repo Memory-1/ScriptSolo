@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ScriptSolo — Screenwriting Studio</title>
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand" title="ScriptSolo — Inspired by WriterSolo">
+            <span class="brand-mark">S</span>
+            <span>ScriptSolo</span>
+          </div>
+
+          <button id="btn-toggle-sidebar" class="chrome-btn" title="Toggle Outline & Scene Sidebar">
+            ☰ Outline
+          </button>
+
+          <!-- File Menu -->
+          <div class="menu-dropdown">
+            <button id="btn-file-menu" class="chrome-btn">File ▾</button>
+            <div id="file-menu-panel" class="menu-panel">
+              <button class="menu-item" data-action="new">
+                <span>New Blank Script</span>
+                <span class="kbd-hint" data-cmd-hint="cmd_new"></span>
+              </button>
+              <button class="menu-item" data-action="sample">
+                <span>Load Sample Script</span>
+              </button>
+              <div class="menu-sep"></div>
+              <button class="menu-item" data-action="open">
+                <span>Import / Open File…</span>
+                <span class="kbd-hint" data-cmd-hint="cmd_open"></span>
+              </button>
+              <button class="menu-item" data-action="save-quick">
+                <span>Save Document</span>
+                <span class="kbd-hint" data-cmd-hint="cmd_save"></span>
+              </button>
+              <div class="menu-sep"></div>
+              <button class="menu-item" data-action="export-json">
+                <span>Save As ScriptSolo (.script.json)</span>
+              </button>
+              <button class="menu-item" data-action="export-fountain">
+                <span>Export Fountain (.fountain)</span>
+              </button>
+              <button class="menu-item" data-action="export-fdx">
+                <span>Export Final Draft (.fdx)</span>
+              </button>
+              <button class="menu-item" data-action="export-txt">
+                <span>Export Plain Text (.txt)</span>
+              </button>
+              <div class="menu-sep"></div>
+              <button class="menu-item" data-action="title-page">
+                <span>Edit Title Page…</span>
+              </button>
+              <button class="menu-item" data-action="print">
+                <span>Print / Export PDF…</span>
+                <span class="kbd-hint" data-cmd-hint="cmd_print"></span>
+              </button>
+              <button class="menu-item" data-action="toggle-print-notes">
+                <span id="label-print-notes">☐ Include Notes in Print/PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Edit Menu -->
+          <div class="menu-dropdown">
+            <button id="btn-edit-menu" class="chrome-btn">Edit ▾</button>
+            <div id="edit-menu-panel" class="menu-panel">
+              <button class="menu-item" data-action="undo">
+                <span>Undo</span>
+                <span class="kbd-hint" data-cmd-hint="cmd_undo"></span>
+              </button>
+              <button class="menu-item" data-action="redo">
+                <span>Redo</span>
+                <span class="kbd-hint" data-cmd-hint="cmd_redo"></span>
+              </button>
+              <div class="menu-sep"></div>
+              <button class="menu-item" data-action="find">
+                <span>Find &amp; Replace</span>
+                <span class="kbd-hint" data-cmd-hint="cmd_find"></span>
+              </button>
+            </div>
+          </div>
+
+          <input
+            id="doc-title-input"
+            class="doc-title-input"
+            type="text"
+            value="UNTITLED SCRIPT"
+            aria-label="Script Title"
+          />
+          <span id="save-badge" class="save-badge">Saved locally</span>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btn-open-shortcuts" class="chrome-btn" title="Customize Formatting Shortcuts">
+            ⌨ Shortcuts
+          </button>
+          <button id="btn-import-top" class="chrome-btn" title="Import .script.json, .fountain, .fdx, or .txt">
+            Import
+          </button>
+          <button id="btn-save-top" class="chrome-btn primary" title="Save Script">
+            Save
+          </button>
+          <button id="btn-theme" class="chrome-btn" title="Toggle Dark/Light Mode">
+            ◐
+          </button>
+          <button id="btn-focus" class="chrome-btn" title="Toggle Focus Mode">
+            ⛶ Focus
+          </button>
+        </div>
+      </header>
+
+      <!-- All 14 Line-Type Formatting Ribbon -->
+      <nav id="format-ribbon" class="format-ribbon" aria-label="Script Element Formatting"></nav>
+
+      <!-- Main Workspace -->
+      <div class="workspace">
+        <!-- Left Navigator Sidebar -->
+        <aside class="sidebar" aria-label="Script Navigator">
+          <div class="sidebar-tabs">
+            <button class="sidebar-tab active" data-tab="outline">Outline &amp; Scenes</button>
+            <button class="sidebar-tab" data-tab="characters">Characters</button>
+          </div>
+          <div id="sidebar-content" class="sidebar-content"></div>
+        </aside>
+
+        <!-- Scrollable Page Canvas -->
+        <main id="canvas-wrap" class="canvas-wrap">
+          <!-- Find & Replace Bar -->
+          <div id="find-bar" class="find-bar">
+            <input id="find-input" type="text" placeholder="Find text…" />
+            <input id="replace-input" type="text" placeholder="Replace with…" />
+            <label style="font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">
+              <input id="find-case" type="checkbox" /> Aa
+            </label>
+            <button id="btn-find-next" class="btn-flat">Next</button>
+            <button id="btn-replace-one" class="btn-flat">Replace</button>
+            <button id="btn-replace-all" class="btn-flat">Replace All</button>
+            <span id="find-status" style="font-size: 11.5px; opacity: 0.75;"></span>
+            <button id="btn-find-close" class="btn-flat" aria-label="Close Find Bar">✕</button>
+          </div>
+
+          <!-- Printable Title Page -->
+          <div id="print-title-page" class="print-title-page"></div>
+
+          <!-- Paginated Screenplay Pages -->
+          <div id="script-blocks" class="script-pages"></div>
+        </main>
+      </div>
+
+      <!-- Status Bar -->
+      <footer class="statusbar">
+        <div class="status-group">
+          <span id="status-element">Element: <strong>Scene</strong></span>
+          <span id="status-dual" style="display: none; color: #b39ddb;">• Dual Dialogue</span>
+          <span>Tab: cycle type · Enter: smart next line</span>
+        </div>
+        <div class="status-group">
+          <span id="status-scenes">0 scenes</span>
+          <span id="status-pages">Page 1 of 1 (1 min)</span>
+          <span id="status-words">0 words</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Hidden File Input for Universal Import -->
+    <input
+      id="hidden-file-input"
+      type="file"
+      accept=".json,.script.json,.fountain,.fdx,.txt,.spmd"
+      style="display: none"
+    />
+
+    <!-- Floating Autocomplete Menu -->
+    <div id="autocomplete-menu" class="autocomplete-menu" role="listbox"></div>
+
+    <!-- Keyboard Shortcuts Customizer Modal -->
+    <div id="shortcuts-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="shortcuts-title">Customize Keyboard Shortcuts</h2>
+          <button id="btn-close-shortcuts" class="btn-flat">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="shortcut-toolbar">
+            <input
+              id="shortcut-search"
+              class="shortcut-search"
+              type="text"
+              placeholder="Filter elements or commands…"
+            />
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button id="btn-preset-writersolo" class="btn-flat">Preset: WriterSolo (Alt+Key)</button>
+              <button id="btn-preset-numeric" class="btn-flat">Preset: Numeric (Ctrl+1..9)</button>
+              <button id="btn-reset-shortcuts" class="btn-flat">Reset Defaults</button>
+            </div>
+          </div>
+          <p id="shortcut-feedback" style="font-size: 12px; margin: 0 0 10px; opacity: 0.8;">
+            Click any shortcut button, then press your desired key combination (e.g. ⌘1, ⌥S, Ctrl+Shift+D). Press Esc to cancel recording.
+          </p>
+          <div id="shortcuts-list"></div>
+        </div>
+        <div class="modal-footer">
+          <span style="font-size: 12px; opacity: 0.72;">Changes save automatically and persist across sessions.</span>
+          <button id="btn-done-shortcuts" class="btn-accent">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title Page Modal -->
+    <div id="titlepage-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tp-modal-title">
+      <div class="modal-card" style="max-width: 560px;">
+        <div class="modal-header">
+          <h2 id="tp-modal-title">Title Page Information</h2>
+          <button id="btn-close-tp" class="btn-flat">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="tp-title">Title</label>
+              <input id="tp-title" type="text" placeholder="UNTITLED SCRIPT" />
+            </div>
+            <div class="form-field">
+              <label for="tp-credit">Credit</label>
+              <input id="tp-credit" type="text" placeholder="Written by" />
+            </div>
+            <div class="form-field">
+              <label for="tp-author">Author(s)</label>
+              <input id="tp-author" type="text" placeholder="Your Name" />
+            </div>
+            <div class="form-field">
+              <label for="tp-source">Source / Based On</label>
+              <input id="tp-source" type="text" placeholder="Optional" />
+            </div>
+            <div class="form-field">
+              <label for="tp-draft">Draft Date / Version</label>
+              <input id="tp-draft" type="text" placeholder="First Draft" />
+            </div>
+            <div class="form-field">
+              <label for="tp-contact">Contact</label>
+              <input id="tp-contact" type="text" placeholder="email@example.com" />
+            </div>
+            <div class="form-field">
+              <label for="tp-copyright">Copyright</label>
+              <input id="tp-copyright" type="text" placeholder="© 2026" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span></span>
+          <button id="btn-save-tp" class="btn-accent">Apply Title Page</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
