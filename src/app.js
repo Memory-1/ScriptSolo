@@ -55,6 +55,7 @@ const state = {
   maxContentHeight: 0,
   dirty: false,
   fileHandle: null,
+  filePath: null,
   fileName: null,
   sidebarTab: 'outline',
   printIncludeNotes: false,
@@ -1314,6 +1315,23 @@ function downloadBlob(filename, content, mime) {
   URL.revokeObjectURL(url);
 }
 
+async function saveViaElectron({ filePath, ext, payload }) {
+  const res = await window.electronAPI.saveFile({
+    filePath: filePath || null,
+    suggestedName: payload.filename,
+    content: payload.content,
+    ext,
+  });
+  if (res && !res.canceled) {
+    state.fileHandle = null;
+    state.filePath = res.filePath;
+    state.fileName = res.fileName;
+    setDirty(false);
+    showToast(`Saved ${res.fileName}`);
+  }
+  return true;
+}
+
 async function quickSaveDocument() {
   // Determine format from existing fileHandle/fileName or default to .script.json
   const lower = (state.fileName || '').toLowerCase();
@@ -1326,6 +1344,11 @@ async function quickSaveDocument() {
     : 'json';
 
   const payload = buildExportPayload(ext);
+
+  if (window.electronAPI?.saveFile) {
+    await saveViaElectron({ filePath: state.filePath, ext, payload });
+    return;
+  }
 
   if (state.fileHandle && state.fileHandle.createWritable) {
     try {
@@ -1345,6 +1368,11 @@ async function quickSaveDocument() {
 
 async function saveDocumentAs(ext = 'json') {
   const payload = buildExportPayload(ext);
+
+  if (window.electronAPI?.saveFile) {
+    await saveViaElectron({ filePath: null, ext, payload });
+    return;
+  }
 
   if (window.showSaveFilePicker) {
     try {
@@ -1384,6 +1412,14 @@ async function saveDocumentAs(ext = 'json') {
 }
 
 async function openImportPicker() {
+  if (window.electronAPI?.openFile) {
+    const res = await window.electronAPI.openFile();
+    if (res && !res.canceled) {
+      loadImportedDocument(res.fileName, res.content, null, res.filePath);
+    }
+    return;
+  }
+
   if (window.showOpenFilePicker) {
     try {
       const [handle] = await window.showOpenFilePicker({
@@ -1410,11 +1446,12 @@ async function openImportPicker() {
   els.hiddenFileInput.click();
 }
 
-function loadImportedDocument(filename, rawText, handle = null) {
+function loadImportedDocument(filename, rawText, handle = null, filePath = null) {
   try {
     const imported = importDocumentByFilename(filename, rawText);
     state.doc = imported;
     state.fileHandle = handle;
+    state.filePath = filePath;
     state.fileName = filename;
     state.activeIndex = 0;
     history.reset(state.doc);
@@ -1440,6 +1477,7 @@ function createNewDocument() {
   }
   state.doc = createEmptyDocument();
   state.fileHandle = null;
+  state.filePath = null;
   state.fileName = null;
   state.activeIndex = 0;
   history.reset(state.doc);
@@ -1678,6 +1716,7 @@ function wireUI() {
         case 'sample':
           state.doc = createSampleDocument();
           state.fileHandle = null;
+          state.filePath = null;
           state.fileName = null;
           history.reset(state.doc);
           setDirty(false);
